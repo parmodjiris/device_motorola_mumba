@@ -20,9 +20,9 @@ genrule {
         ":rildb_config_sql_files",
     ],
     tools: [
-        "generate_qcril_db",
+        "sqlite3",
     ],
-    cmd: "$(location generate_qcril_db) $(out) $(in)",
+    cmd: "rm -f $(out) && for f in $(in); do $(location sqlite3) $(out) < \"$$f\"; done",
     out: ["qcrilNr.db"],
 }
 

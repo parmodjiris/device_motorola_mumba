@@ -3,9 +3,16 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 
-# Add common definitions for Qualcomm
-$(call inherit-product, hardware/qcom-caf/common/common.mk)
+# Platform
+TARGET_BOARD_PLATFORM := parrot
+TARGET_USES_KERNEL_PLATFORM := false
 
+# Exclude unused vendor/qcom/common repos from Soong scanning
+PRODUCT_SOURCE_ROOT_DIRS += \
+    -hardware/motorola/aidl/touch \
+    -vendor/qcom/common
+
+# Inherit from hardware/qcom-caf/common/common.mk is handled by device/qcom/common/common.mk in aospa-target.mk
 # Dolby Atmos
 $(call inherit-product, hardware/dolby/dolby.mk)
 
@@ -71,6 +78,10 @@ PRODUCT_PACKAGES += \
 AUDIO_HAL_DIR := hardware/qcom-caf/sm8450-6.6/audio/primary-hal
 CONFIG_HAL_SRC_DIR := $(AUDIO_HAL_DIR)/configs/parrot
 
+$(call soong_config_set,qtiaudio,feature_mcs,true)
+$(call soong_config_set,qtiaudio,headers_namespace,hardware/qcom-caf/sm8450-6.6)
+$(call soong_config_set,qtiaudio,libarpal_namespace,hardware/qcom-caf/sm8450-6.6)
+
 PRODUCT_COPY_FILES += \
     $(LOCAL_PATH)/audio/audio_module_config_primary.xml:$(TARGET_COPY_OUT_VENDOR)/etc/audio/audio_module_config_primary.xml \
     $(LOCAL_PATH)/audio/audio_effects_config.xml:$(TARGET_COPY_OUT_VENDOR)/etc/audio/sku_parrot/audio_effects_config.xml \
@@ -126,6 +137,18 @@ $(call add-product-dex-preopt-module-config,MotoSignatureApp,disable)
 $(call inherit-product, frameworks/native/build/phone-xhdpi-6144-dalvik-heap.mk)
 
 # Display
+$(call soong_config_set_bool,qtidisplay,default,true)
+$(call soong_config_set_bool,qtidisplay,drmpp,true)
+$(call soong_config_set_bool,qtidisplay,gralloc4,true)
+$(call soong_config_set_bool,qtidisplay,displayconfig_enabled,true)
+$(call soong_config_set_bool,qtidisplay,headless,false)
+$(call soong_config_set_bool,qtidisplay,llvmsa,false)
+$(call soong_config_set_bool,qtidisplay,llvmcov,false)
+$(call soong_config_set_bool,qtidisplay,smmu_proxy,false)
+$(call soong_config_set_bool,qtidisplay,var1,false)
+$(call soong_config_set_bool,qtidisplay,var2,false)
+$(call soong_config_set_bool,qtidisplay,var3,false)
+
 PRODUCT_PACKAGES += \
     android.hardware.graphics.mapper@4.0-impl-qti-display \
     init.qti.display_boot.rc \
@@ -281,8 +304,6 @@ PRODUCT_PACKAGES += \
     LineageDialerOverlayMumba \
     DeviceAsWebcamResTarget \
     LineageSystemUIMumba \
-    LineageSdkMumba \
-    LineageSettingsProviderMumba \
     SettingsResMumba \
     TelephonyResMumba \
     ApertureResMumba
@@ -293,10 +314,6 @@ PRODUCT_PACKAGES += \
 # Keymint
 PRODUCT_PACKAGES += \
     android.hardware.hardware_keystore_V3.xml
-
-PRODUCT_SOONG_NAMESPACES += \
-    hardware/nxp/keymint/generic \
-    hardware/nxp/weaver/generic
 
 PRODUCT_COPY_FILES += \
     frameworks/native/data/etc/android.hardware.keystore.app_attest_key.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.keystore.app_attest_key.xml
@@ -340,14 +357,11 @@ PRODUCT_PACKAGES += \
     vendor_super_fsg_mountpoint \
     vendor_super_modem_mountpoint
 
-# Power
-PRODUCT_PACKAGES += \
-    android.hardware.power-service.lineage-libperfmgr \
-    libqti-perfd-client
-
-# PowerHint
+# Kernel
 PRODUCT_COPY_FILES += \
-    $(LOCAL_PATH)/configs/perf/powerhint.json:$(TARGET_COPY_OUT_VENDOR)/etc/powerhint.json
+    $(LOCAL_PATH)-kernel/kernel:kernel
+
+# Power (QTI Power HAL inherited from device/qcom/common/common.mk)
 
 # QSPA
 PRODUCT_PACKAGES += \
@@ -384,10 +398,13 @@ PRODUCT_SOONG_NAMESPACES += \
     $(LOCAL_PATH) \
     hardware/motorola \
     hardware/google/interfaces \
-    hardware/google/pixel/power-libperfmgr \
-    hardware/lineage/interfaces/power-libperfmgr \
-    hardware/qcom-caf/common/libqti-perfd-client
+    hardware/qcom-caf/sm8450-6.6 \
+    vendor/qcom/opensource/audio-hal/st-hal-ar
 
+# Recovery UFS BSG framework
+$(call soong_config_set,ufsbsg,ufsframework,bsg)
+
+# Recovery
 # Storage
 $(call inherit-product, $(SRC_TARGET_DIR)/product/emulated_storage.mk)
 
@@ -413,8 +430,7 @@ PRODUCT_PACKAGES += \
 PRODUCT_PACKAGES += \
     qcrilNrDb_vendor
 
-PRODUCT_BOOT_JARS += \
-    telephony-ext
+# telephony-ext is added to PRODUCT_BOOT_JARS in vendor/aospa/target/product/aospa-target.mk
 
 PRODUCT_COPY_FILES += \
     frameworks/native/data/etc/android.hardware.telephony.euicc.xml:$(TARGET_COPY_OUT_PRODUCT)/etc/permissions/android.hardware.telephony.euicc.xml \
@@ -466,15 +482,13 @@ PRODUCT_PACKAGES += \
     vendor.qti.hardware.vibrator.service
 
 PRODUCT_COPY_FILES += \
-    vendor/qcom/opensource/vibrator/aidl/HapticsPolicy.xml:$(TARGET_COPY_OUT_VENDOR)/etc/HapticsPolicy.xml \
     vendor/qcom/opensource/vibrator/excluded-input-devices.xml:$(TARGET_COPY_OUT_VENDOR)/etc/excluded-input-devices.xml
 
 # VINTF
 DEVICE_FRAMEWORK_COMPATIBILITY_MATRIX_FILE += \
-    hardware/qcom-caf/common/vendor_framework_compatibility_matrix.xml \
     hardware/motorola/vintf/device_framework_matrix.xml \
     $(DEVICE_PATH)/vintf/compatibility_matrix.device.xml
-DEVICE_MATRIX_FILE := hardware/qcom-caf/common/compatibility_matrix_aidl.xml
+DEVICE_MATRIX_FILE := device/qcom/vendor-common/compatibility_matrix.xml
 DEVICE_MANIFEST_FILE += \
     $(CONFIG_HAL_SRC_DIR)/manifest_audio_qti_services.xml \
     $(DEVICE_PATH)/vintf/manifest.xml
@@ -489,6 +503,7 @@ PRODUCT_PACKAGES += \
     wpa_supplicant.conf
 
 PRODUCT_COPY_FILES += \
+    $(LOCAL_PATH)/wifi/WCNSS_qcom_cfg.ini:$(TARGET_COPY_OUT_VENDOR)/etc/wifi/adrastea/WCNSS_qcom_cfg.ini \
     frameworks/native/data/etc/android.hardware.wifi.direct.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.wifi.direct.xml \
     frameworks/native/data/etc/android.hardware.wifi.passpoint.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.wifi.passpoint.xml \
     frameworks/native/data/etc/android.hardware.wifi.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.wifi.xml \

@@ -336,7 +336,6 @@ media.c2.hal.selection=aidl
 media.settings.xml=/vendor/etc/media_profiles_vendor.xml
 
 # Perf
-ro.vendor.extension_library=libqti-perfd-client.so
 vendor.perf.framepacing.enable=1
 
 # Radio
