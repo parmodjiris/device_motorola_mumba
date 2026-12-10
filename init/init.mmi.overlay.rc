@@ -33,6 +33,12 @@ on early-boot
     chown system system /sys/devices/platform/soc/1d84000.ufshc/manual_gc
 
 on boot
+    # GameBar FPS
+    chown system graphics /sys/devices/platform/soc/ae00000.qcom,mdss_mdp/drm/card0/sde-crtc-0/measured_fps
+    chmod 0664 /sys/devices/platform/soc/ae00000.qcom,mdss_mdp/drm/card0/sde-crtc-0/measured_fps
+    chown system graphics /sys/devices/platform/soc/ae00000.qcom,mdss_mdp/drm/card0/sde-crtc-0/fps_periodicity_ms
+    chmod 0664 /sys/devices/platform/soc/ae00000.qcom,mdss_mdp/drm/card0/sde-crtc-0/fps_periodicity_ms
+
     #bluetooth sar
     write /data/vendor/radio/bluetooth_sar disable
     chmod 0644 /data/vendor/radio/bluetooth_sar
