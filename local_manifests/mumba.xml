@@ -18,7 +18,7 @@
 
   <!-- Hardware & Extras -->
   <project path="hardware/motorola" name="hardware_motorola" remote="parmodjiris" revision="rr-17" />
-  <project path="hardware/dolby" name="hardware_dolby" remote="parmodjiris" revision="rr-17" />
+  <project path="hardware/dolby" name="hardware_dolby" remote="parmodjiris" revision="rr-17-dolby" />
   <project path="packages/apps/GameBar" name="packages_apps_GameBar" remote="parmodjiris" revision="rr-17" />
 
   <!-- Modified RR-17 Platform Repos -->
