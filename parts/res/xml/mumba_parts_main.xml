@@ -143,8 +143,8 @@
             android:summary="@string/onyx_dolby_summary"
             android:persistent="false">
             <intent
-                android:targetPackage="org.lunaris.dolby"
-                android:targetClass="org.lunaris.dolby.ui.DolbyActivity" />
+                android:targetPackage="com.motorola.dolby.dolbyui"
+                android:targetClass="com.motorola.dolby.dolbyui.ui.LauncherActivity" />
         </Preference>
 
         <Preference
